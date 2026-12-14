@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "8867332789",
+    "project_id": "beitna-5e4a9",
+    "storage_bucket": "beitna-5e4a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:8867332789:android:8ecd9eb095eea3809ff4fc",
+        "android_client_info": {
+          "package_name": "com.khalidagab.beitna"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "8867332789-7hlst65p36h832qm4o9skueq9p71bujo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDs37oS4eJGjS86Dfj7zMgRtw3mYQAS7mc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "8867332789-7hlst65p36h832qm4o9skueq9p71bujo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
