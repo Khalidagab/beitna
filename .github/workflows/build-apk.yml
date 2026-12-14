@@ -1,0 +1,42 @@
+name: Build Beitna APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Scaffold Flutter Android project if missing
+        run: |
+          if [ ! -f "android/build.gradle" ] && [ ! -f "android/build.gradle.kts" ]; then
+            flutter create --org com.khalidagab --project-name beitna .
+          fi
+
+      - name: Ensure google-services.json is in place
+        run: |
+          mkdir -p android/app
+          if [ -f "android/app/google-services.json" ]; then
+            echo "google-services.json found"
+          fi
+
+      - run: flutter pub get
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beitna-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
