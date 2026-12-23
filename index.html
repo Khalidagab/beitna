@@ -3,366 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بيتنا — إدارة المنزل والأسرة</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>بيتنا — فحص الاتصال</title>
   <style>
-    :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-soft: #eef3f8;
-      --ink: #172538;
-      --muted: #5c6f85;
-      --primary: #1e3a5f;
-      --primary-soft: #e6eef8;
-      --accent: #3b7a9e;
-      --border: #dce5ef;
-      --ok: #1f7a5c;
-      --warn: #b4690e;
-      --danger: #b83b3b;
-      --radius: 16px;
-      --shadow: 0 8px 24px rgba(23, 37, 56, 0.06);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Cairo', sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      line-height: 1.6;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Auth Gate */
-    .auth-wrap {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: linear-gradient(160deg, #eef4fa 0%, #f7f9fc 60%, #e7eff7 100%);
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .brand-badge {
-      width: 48px; height: 48px;
-      border-radius: 14px;
-      background: var(--primary);
-      color: #fff;
-      display: grid; place-items: center;
-      font-size: 22px; font-weight: 800;
-    }
-    .auth-card h1 { font-size: 22px; color: var(--primary); }
-    .auth-card p.sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-family: inherit;
-      font-size: 14px;
-      background: #fbfcfe;
-      color: var(--ink);
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #fff;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: 0.15s ease;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #152b47; }
-    .btn-outline {
-      background: #fff;
-      color: var(--primary);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: var(--surface-soft); }
-    .btn-soft {
-      background: var(--primary-soft);
-      color: var(--primary);
-      width: auto;
-      padding: 8px 12px;
-      font-size: 13px;
-    }
-    .btn-sm { width: auto; padding: 6px 11px; font-size: 12px; border-radius: 10px; }
-    .stack { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
-    .auth-switch {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--accent);
-      cursor: pointer;
-      font-weight: 700;
-    }
-    .notice-box {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* App Shell */
-    .app { display: flex; min-height: 100vh; }
-    .sidebar {
-      width: 270px;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-    .profile-mini {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 12px;
-      border-radius: 14px;
-      background: var(--surface-soft);
-    }
-    .avatar {
-      width: 46px; height: 46px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--primary);
-      color: #fff;
-      display: grid; place-items: center;
-      font-weight: 800;
-      flex-shrink: 0;
-      border: 2px solid #fff;
-    }
-    .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav button {
-      width: 100%;
-      text-align: right;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav button.active, .nav button:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .sync-pill {
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: #e9f5f0;
-      color: var(--ok);
-      font-weight: 700;
-      text-align: center;
-    }
-    .sync-pill.local { background: #fdf3e7; color: var(--warn); }
-
-    .main { flex: 1; padding: 22px; max-width: 1120px; width: 100%; margin: 0 auto; }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-    .card h3 { font-size: 16px; color: var(--primary); margin-bottom: 12px; }
-    .stat-num { font-size: 26px; font-weight: 800; color: var(--primary); }
-    .stat-lbl { font-size: 13px; color: var(--muted); }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .member-row, .item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .member-row:last-child, .item-row:last-child { border-bottom: none; }
-
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--surface-soft);
-      color: var(--primary);
-    }
-    .badge.ok { background: #e6f4ee; color: var(--ok); }
-    .badge.warn { background: #fdf2e4; color: var(--warn); }
-    .badge.danger { background: #fbeaea; color: var(--danger); }
-
-    .chat-box {
-      height: 390px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px;
-      background: var(--bg);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-    .msg {
-      display: flex;
-      gap: 9px;
-      align-items: flex-start;
-      max-width: 85%;
-    }
-    .msg.mine { align-self: flex-end; flex-direction: row-reverse; }
-    .msg-bubble {
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 13px;
-      border-radius: 14px;
-      font-size: 14px;
-    }
-    .msg.mine .msg-bubble { background: var(--primary-soft); border-color: #c8daee; }
-    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
-
-    .form-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .form-inline input, .form-inline select {
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-family: inherit;
-      font-size: 14px;
-      background: #fbfcfe;
-    }
-
-    /* Toast & Drawer */
-    .toast-wrap {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 340px;
-    }
-    .toast {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 15px;
-      border-radius: 13px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .drawer-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(15, 23, 42, 0.35);
-      z-index: 500;
-      display: flex;
-      justify-content: flex-end;
-    }
-    .drawer {
-      width: 100%;
-      max-width: 360px;
-      background: #fff;
-      height: 100%;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    @media (max-width: 860px) {
-      .app { flex-direction: column; }
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: static;
-        border-left: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
-      .nav button { white-space: nowrap; width: auto; }
-    }
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; color: #172538; padding: 20px; }
+    .box { max-width: 460px; margin: 24px auto; background: #fff; border: 1px solid #dce5ef; border-radius: 14px; padding: 20px; }
+    button { width: 100%; padding: 12px; margin-top: 10px; border: 0; border-radius: 10px; background: #1e3a5f; color: #fff; font-weight: 700; cursor: pointer; }
+    #log { margin-top: 14px; padding: 12px; background: #eef3f8; border-radius: 10px; font-size: 13px; white-space: pre-wrap; direction: ltr; text-align: left; }
   </style>
 </head>
 <body>
+  <div class="box">
+    <h2>بيتنا — تشخيص الدخول</h2>
+    <button id="googleBtn">الدخول عبر Google</button>
+    <button id="logoutBtn" style="background:#5c6f85">تسجيل خروج</button>
+    <div id="log">Loading module...</div>
+  </div>
+  <script type="module">
+    const logEl = document.getElementById('log');
+    const log = (m) => { logEl.textContent += '\n' + m; };
+    window.addEventListener('error', (e) => log('WINDOW ERR: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => log('PROMISE ERR: ' + (e.reason?.message || e.reason)));
 
-  <!-- شاشة تسجيل الدخول -->
-  <section id="authView" class="auth-wrap">
-    <div class="auth-card">
-      <div class="brand">
-        <div class="brand-badge">ب</div>
-        <div>
-          <h1>بيتنا</h1>
-          <div style="font-size:12px;color:var(--muted)">تواصل الأسرة • المهام • المستأجرين</div>
-        </div>
-      </div>
-      <p class="sub" id="authSubtitle">سجّل
+    const cfg = {
+      apiKey: "AIzaSyCeyRB3LD-JAXnaMfm-Ic1ThV4-lFkdZHE",
+      authDomain: "our-home-a4db2.firebaseapp.com",
+      projectId: "our-home-a4db2",
+      storageBucket: "our-home-a4db2.firebasestorage.app",
+      messagingSenderId: "506095487649",
+      appId: "1:506095487649:web:39dcf398033e9c54023ee0"
+    };
+
+    try {
+      const [{ initializeApp }, authPkg, fsPkg] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+      ]);
+      const app = initializeApp(cfg);
+      const auth = authPkg.getAuth(app);
+      const db = fsPkg.getFirestore(app);
+      log('Firebase loaded OK');
+
+      document.getElementById('googleBtn').onclick = async () => {
+        try {
+          const res = await authPkg.signInWithPopup(auth, new authPkg.GoogleAuthProvider());
+          log('Signed in: ' + res.user.email);
+        } catch (err) {
+          log('AUTH ERR: ' + err.code + ' | ' + err.message);
+        }
+      };
+
+      document.getElementById('logoutBtn').onclick = () => authPkg.signOut(auth);
+
+      authPkg.onAuthStateChanged(auth, async (u) => {
+        if (!u) return log('State: signed out');
+        log('State: ' + (u.displayName || u.email));
+        try {
+          await fsPkg.setDoc(fsPkg.doc(db, 'members', u.uid), {
+            name: u.displayName || u.email,
+            status: 'داخل البيت',
+            updatedAt: Date.now()
+          }, { merge: true });
+          log('Firestore write OK');
+        } catch (err) {
+          log('FIRESTORE ERR: ' + err.code + ' | ' + err.message);
+        }
+      });
+    } catch (err) {
+      log('INIT ERR: ' + err.message);
+    }
+  </script>
+</body>
+</html>
