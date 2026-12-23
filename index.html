@@ -381,7 +381,7 @@
       <div class="auth-switch" id="toggleAuthMode">مستخدم جديد؟ أنشئ حساباً</div>
 
       <div class="notice-box" id="firebaseStatusNote">
-        ملاحظة: لتفعيل المزامنة بين الأجهزة، ضع مفاتيح <code>FIREBASE_CONFIG</code> في أعلى السكربت داخل الملف.
+        جاري التحقق من اتصال Firebase...
       </div>
     </div>
   </section>
@@ -555,8 +555,15 @@
   <div class="toast-wrap" id="toastWrap"></div>
 
   <script type="module">
-    // ضع مفاتيح مشروعك هنا لتفعيل المزامنة السحابية وتسجيل الدخول عبر Firebase
-    const FIREBASE_CONFIG = null;
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCeyRB3LD-JAXnaMfm-Ic1ThV4-lFkdZHE",
+      authDomain: "our-home-a4db2.firebaseapp.com",
+      projectId: "our-home-a4db2",
+      storageBucket: "our-home-a4db2.firebasestorage.app",
+      messagingSenderId: "506095487649",
+      appId: "1:506095487649:web:39dcf398033e9c54023ee0",
+      measurementId: "G-71HBGKDES6"
+    }; //[span_1](start_span)[span_1](end_span)
 
     const STATUSES = ['متاح', 'مشغول', 'داخل البيت', 'خارج البيت'];
     const STORAGE_KEY = 'beitna_v2_state';
@@ -704,6 +711,7 @@
         });
       } catch (e) {
         console.warn(e);
+        document.getElementById('firebaseStatusNote').textContent = 'تعذر الاتصال بـ Firebase، يمكنك استخدام الدخول التجريبي.';
       }
     }
 
@@ -729,7 +737,7 @@
 
     document.getElementById('googleAuthBtn').addEventListener('click', async () => {
       if (!cloudMode) {
-        showToast('أضف مفاتيح FIREBASE_CONFIG لتفعيل دخول Google الحقيقي.');
+        showToast('Firebase غير مفعّل بعد.');
         return;
       }
       try {
