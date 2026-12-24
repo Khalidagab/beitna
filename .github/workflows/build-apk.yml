@@ -1,0 +1,102 @@
+name: Build Beitna APK
+
+on:
+  workflow_dispatch: # تشغيل يدوي بضغطة زر
+  push:
+    branches: [ main ]
+    paths:
+      - 'manifest.json'
+      - 'icon-512.png'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Generate signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore android.keystore \
+            -alias beitna \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass beitna123456 \
+            -keypass beitna123456 \
+            -dname "CN=Beitna, OU=Home, O=KhalidAgab, L=Omdurman, S=Khartoum, C=SD"
+
+      - name: Create twa-manifest.json
+        run: |
+          cat << 'EOF' > twa-manifest.json
+          {
+            "packageId": "com.khalidagab.beitna",
+            "host": "khalidagab.github.io",
+            "name": "بيتنا",
+            "launcherName": "بيتنا",
+            "display": "standalone",
+            "themeColor": "#1e3a5f",
+            "navigationColor": "#1e3a5f",
+            "navigationColorDark": "#1e3a5f",
+            "navigationDividerColor": "#1e3a5f",
+            "navigationDividerColorDark": "#1e3a5f",
+            "backgroundColor": "#f6f8fb",
+            "enableNotifications": true,
+            "startUrl": "/beitna/",
+            "iconUrl": "https://khalidagab.github.io/beitna/icon-512.png",
+            "maskableIconUrl": "https://khalidagab.github.io/beitna/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "beitna"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://khalidagab.github.io/beitna/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "orientation": "portrait",
+            "fingerprints": []
+          }
+          EOF
+
+      - name: Update & Build TWA APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
+          BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
+        run: |
+          yes | bubblewrap update --skipPwaValidation || true
+          bubblewrap build --skipPwaValidation
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Beitna-APK
+          path: |
+            *.apk
+            app-release-signed.apk
