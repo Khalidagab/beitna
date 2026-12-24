@@ -81,23 +81,3 @@ jobs:
             "enableSiteSettingsShortcut": true,
             "isChromeOSOnly": false,
             "orientation": "portrait",
-            "fingerprints": []
-          }
-          EOF
-
-      - name: Accept SDK licenses & build APK
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
-          BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
-        run: |
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          bubblewrap update --skipPwaValidation
-          bubblewrap build --skipPwaValidation
-
-      - name: Upload APK Artifact
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Beitna-APK
-          path: '**/*.apk'
-          if-no-files-found: ignore
