@@ -1,7 +1,7 @@
 name: Build Beitna APK
 
 on:
-  workflow_dispatch: # تشغيل يدوي بضغطة زر
+  workflow_dispatch:
   push:
     branches: [ main ]
     paths:
@@ -12,6 +12,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -27,9 +30,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
@@ -85,18 +85,19 @@ jobs:
           }
           EOF
 
-      - name: Update & Build TWA APK
+      - name: Accept SDK licenses & build APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
           BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
         run: |
-          yes | bubblewrap update --skipPwaValidation || true
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          bubblewrap update --skipPwaValidation
           bubblewrap build --skipPwaValidation
 
       - name: Upload APK Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Beitna-APK
-          path: |
-            *.apk
-            app-release-signed.apk
+          path: '**/*.apk'
+          if-no-files-found: ignore
