@@ -43,7 +43,7 @@
     .profile-mini { display: flex; align-items: center; gap: 11px; padding: 12px; border-radius: 14px; background: var(--surface-soft); }
     .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; border: 2px solid #fff; }
     .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav button { width: 100%; text-align: right; padding: 11px 14px; border-radius: 12px; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .nav button { width: 100%; text-align: right; padding: 11px 14px; border-radius: 12px; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .nav button.active, .nav button:hover { background: var(--primary-soft); color: var(--primary); }
     .sync-pill { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #e9f5f0; color: var(--ok); font-weight: 700; text-align: center; }
     .sync-pill.local { background: #fdf3e7; color: var(--warn); }
@@ -58,6 +58,8 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .toolbar select { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); }
     .member-row, .item-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
     .member-row:last-child, .item-row:last-child { border-bottom: none; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-soft); color: var(--primary); }
@@ -71,6 +73,7 @@
     .msg.mine .msg-bubble { background: var(--primary-soft); border-color: #c8daee; }
     .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
     .form-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .form-inline input, .form-inline select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-family: inherit; font-size: 14px; background: #fbfcfe; }
     .toast-wrap { position: fixed; bottom: 20px; left: 20px; z-index: 999; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
     .toast { background: var(--primary); color: #fff; padding: 12px 15px; border-radius: 13px; box-shadow: 0 12px 28px rgba(0,0,0,0.18); font-size: 13px; font-weight: 700; }
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 500; display: flex; justify-content: flex-end; }
@@ -85,16 +88,17 @@
     }
   </style>
 </head>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/beitna/sw.js', { scope: '/beitna/' })
-        .then((reg) => console.log('SW registered:', reg.scope))
-        .catch((err) => console.error('SW failed:', err));
-    });
-  }
-</script>
 <body>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/beitna/sw.js', { scope: '/beitna/' })
+          .then((reg) => console.log('SW registered:', reg.scope))
+          .catch((err) => console.error('SW failed:', err));
+      });
+    }
+  </script>
+
   <section id="authView" class="auth-wrap">
     <div class="auth-card">
       <div class="brand">
@@ -124,6 +128,339 @@
         <div id="myAvatarWrap"></div>
         <div style="min-width:0;flex:1">
           <div id="myName" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+          <div id="myStatusLabel" style="font-size:12px;color:var(--muted)"></div>
+        </div>
+        <label class="btn btn-soft btn-sm" style="cursor:pointer">صورة<input type="file" id="photoInput" accept="image/*" class="hidden" /></label>
+      </div>
+      <div id="syncPill" class="sync-pill local">وضع محلي (تجريبي)</div>
+      <nav class="nav" id="navMenu">
+        <button class="active" data-tab="home"><span>الرئيسية</span></button>
+        <button data-tab="chat"><span>الشات العائلي</span></button>
+        <button data-tab="tasks"><span>الصيانة والمهام</span><span class="badge" id="tasksBadge">0</span></button>
+        <button data-tab="grocery"><span>البقالة</span><span class="badge" id="groceryBadge">0</span></button>
+        <button data-tab="tenants"><span>المستأجرين</span></button>
+      </nav>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-outline btn-sm" style="width:100%" id="enableBrowserNotifBtn">تفعيل إشعارات المتصفح</button>
+        <button class="btn btn-outline btn-sm" style="width:100%" id="logoutBtn">تسجيل خروج</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle" style="font-size:22px;color:var(--primary)">الرئيسية</h2>
+          <div style="font-size:13px;color:var(--muted)">إدارة عملية وهادئة لشؤون البيت</div>
+        </div>
+        <button class="btn btn-soft" id="openNotifDrawerBtn">الإشعارات <span class="badge" id="notifCount">0</span></button>
+      </div>
+
+      <div id="tab-home" class="tab-panel">
+        <div class="grid-4">
+          <div class="card"><div class="stat-num" id="statMembers">0</div><div class="stat-lbl">أفراد الأسرة</div></div>
+          <div class="card"><div class="stat-num" id="statOpenTasks">0</div><div class="stat-lbl">مهام قيد التنفيذ</div></div>
+          <div class="card"><div class="stat-num" id="statMissingGrocery">0</div><div class="stat-lbl">نواقص البقالة</div></div>
+          <div class="card"><div class="stat-num" id="statLateTenants">0</div><div class="stat-lbl">إيجارات متأخرة</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>حالتي الآن</h3>
+            <div class="chips" id="statusChips"></div>
+            <h3 style="margin-top:18px">بث إشعار عام للجميع</h3>
+            <div class="chips" style="margin-bottom:10px">
+              <button class="chip" data-broadcast="الغداء جاهز">الغداء جاهز</button>
+              <button class="chip" data-broadcast="الماء مقطوع">الماء مقطوع</button>
+              <button class="chip" data-broadcast="اجتماع عائلي سريع">اجتماع عائلي</button>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="broadcastInput" placeholder="اكتب رسالة عامة لكل البيت..." style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);font-family:inherit" />
+              <button class="btn btn-primary btn-sm" id="sendBroadcastBtn">إرسال</button>
+            </div>
+          </div>
+          <div class="card"><h3>حالة أفراد الأسرة</h3><div id="membersList"></div></div>
+        </div>
+      </div>
+
+      <div id="tab-chat" class="tab-panel hidden">
+        <div class="card">
+          <h3>الشات العائلي</h3>
+          <div class="chat-box" id="chatBox"></div>
+          <form id="chatForm" style="display:flex;gap:8px">
+            <input type="text" id="chatInput" placeholder="اكتب رسالة لأفراد الأسرة..." required style="flex:1;padding:11px 13px;border-radius:12px;border:1px solid var(--border);font-family:inherit" />
+            <button class="btn btn-primary btn-sm" type="submit">إرسال</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="tab-tasks" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <h3>إضافة طلب صيانة أو مهمة</h3>
+          <form id="taskForm" class="form-inline">
+            <input type="text" id="taskTitle" placeholder="مثال: إصلاح حنفية المطبخ" required />
+            <select id="taskAssignee"></select>
+            <select id="taskPriority"><option value="عادي">عادي</option><option value="عاجل">عاجل</option></select>
+            <button class="btn btn-primary" type="submit">إسناد المهمة</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin-bottom:0">قائمة المهام والصيانة</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="chips" id="taskFilterChips">
+                <button type="button" class="chip active" data-tfilter="active">قيد التنفيذ</button>
+                <button type="button" class="chip" data-tfilter="done">مكتملة</button>
+                <button type="button" class="chip" data-tfilter="all">الكل</button>
+              </div>
+              <select id="taskSortSelect">
+                <option value="newest">الأحدث طلباً</option>
+                <option value="oldest">الأقدم طلباً</option>
+                <option value="completed">الأحدث إنجازاً</option>
+                <option value="requester">حسب من طلبها</option>
+              </select>
+            </div>
+          </div>
+          <div id="tasksList"></div>
+        </div>
+      </div>
+
+      <div id="tab-grocery" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <h3>إضافة غرض للبقالة</h3>
+          <form id="groceryForm" class="form-inline">
+            <input type="text" id="groceryName" placeholder="مثال: حليب، خبز، سكر" required />
+            <select id="groceryAssignee"><option value="">أي شخص خارج البيت</option></select>
+            <select id="groceryState"><option value="ناقص">ناقص</option><option value="موجود">موجود</option></select>
+            <button class="btn btn-primary" type="submit">إضافة</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin-bottom:0">النواقص والسجل</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="chips" id="groceryFilterChips">
+                <button type="button" class="chip active" data-gfilter="active">النشطة</button>
+                <button type="button" class="chip" data-gfilter="missing">نواقص</button>
+                <button type="button" class="chip" data-gfilter="archived">سجل المشتريات</button>
+                <button type="button" class="chip" data-gfilter="all">الكل</button>
+              </div>
+              <select id="grocerySortSelect">
+                <option value="newest">الأحدث طلباً</option>
+                <option value="oldest">الأقدم طلباً</option>
+                <option value="completed">الأحدث شراءً</option>
+                <option value="requester">حسب من طلبها</option>
+              </select>
+            </div>
+          </div>
+          <div id="groceryList"></div>
+        </div>
+      </div>
+
+      <div id="tab-tenants" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <h3>إضافة مستأجر / وحدة</h3>
+          <form id="tenantForm" class="form-inline">
+            <input type="text" id="tenantUnit" placeholder="رقم الشقة / الدور" required />
+            <input type="text" id="tenantName" placeholder="اسم المستأجر" required />
+            <input type="text" id="tenantRent" placeholder="مبلغ الإيجار" required />
+            <select id="tenantStatus"><option value="مدفوع">مدفوع</option><option value="مستحق">مستحق</option><option value="متأخر">متأخر</option></select>
+            <button class="btn btn-primary" type="submit">حفظ</button>
+          </form>
+        </div>
+        <div class="card"><h3>سجل المستأجرين</h3><div id="tenantsList"></div></div>
+      </div>
+    </main>
+  </section>
+
+  <div id="notifDrawer" class="drawer-backdrop hidden">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="color:var(--primary)">مركز الإشعارات</h3>
+        <button class="btn btn-soft btn-sm" id="closeNotifDrawerBtn">إغلاق</button>
+      </div>
+      <div id="notifList"></div>
+    </div>
+  </div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCeyRB3LD-JAXnaMfm-Ic1ThV4-lFkdZHE",
+      authDomain: "our-home-a4db2.firebaseapp.com",
+      projectId: "our-home-a4db2",
+      storageBucket: "our-home-a4db2.firebasestorage.app",
+      messagingSenderId: "506095487649",
+      appId: "1:506095487649:web:39dcf398033e9c54023ee0",
+      measurementId: "G-71HBGKDES6"
+    };
+    const VAPID_PUBLIC_KEY = "BAKsKa56vY3VWdoViniFFLfia1F4mc1WOOmHb5uXHU2KnaO3yQyoiE6w2tJoXlqLYHgu1zFrRCAYYO6P5mAI5CA";
+    const PUSH_WEBHOOK_URL = "ضع_هنا_رابط_Web_App_بتاع_Apps_Script";
+
+    const STATUSES = ['متاح', 'مشغول', 'داخل البيت', 'خارج البيت'];
+    let cloudMode = false, db = null, auth = null, messaging = null, fbMod = null, currentUser = null, isRegisterMode = false, unsubs = [], initialNotifLoad = true;
+    let state = { members: [], messages: [], tasks: [], groceries: [], tenants: [], notifications: [] };
+    let groceryFilter = 'active', grocerySort = 'newest', taskFilter = 'active', taskSort = 'newest';
+
+    const nowTime = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    const nowDateTime = () => new Date().toLocaleString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const showToast = (text) => {
+      const el = document.createElement('div'); el.className = 'toast'; el.textContent = text;
+      document.getElementById('toastWrap').appendChild(el); setTimeout(() => el.remove(), 4000);
+    };
+    const setStatusNote = (msg) => { const el = document.getElementById('firebaseStatusNote'); if (el) el.textContent = msg; };
+
+    window.addEventListener('error', (e) => setStatusNote('خطأ في الصفحة: ' + (e.message || 'غير معروف')));
+    window.addEventListener('unhandledrejection', (e) => {
+      const msg = e.reason?.code || e.reason?.message || String(e.reason);
+      setStatusNote('خطأ غير متوقع: ' + msg);
+      showToast('خطأ: ' + msg);
+    });
+
+    function stopCloudListeners() { unsubs.forEach(fn => { try { fn(); } catch (_) {} }); unsubs = []; }
+    function renderAvatar(name, photo, size = 46) {
+      if (photo) return `<img src="${photo}" alt="${name}" class="avatar" style="width:${size}px;height:${size}px" />`;
+      return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.4)}px">${(name || 'ب').trim().charAt(0)}</div>`;
+    }
+
+    async function collectTargetTokens(targetName = null) {
+      if (!cloudMode || !db || !fbMod) return [];
+      const { collection, getDocs } = fbMod.fsPkg;
+      const snap = await getDocs(collection(db, 'fcmTokens'));
+      const tokens = new Set();
+      snap.forEach((docSnap) => {
+        const d = docSnap.data() || {};
+        if (!d.token) return;
+        if (currentUser && d.uid === currentUser.id) return;
+        if (targetName && targetName !== 'الجميع' && d.name !== targetName) return;
+        tokens.add(d.token);
+      });
+      return Array.from(tokens);
+    }
+
+    async function pushNotification(text, targetName = null) {
+      if (!cloudMode || !db || !fbMod) return showToast(text);
+      const { addDoc, collection } = fbMod.fsPkg;
+      await addDoc(collection(db, 'notifications'), { text, targetName: targetName || null, time: nowTime(), createdAt: Date.now() });
+
+      if (PUSH_WEBHOOK_URL.startsWith('https://')) {
+        try {
+          const tokens = await collectTargetTokens(targetName);
+          if (!tokens.length) return;
+          fetch(PUSH_WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: 'بيتنا', body: text, tokens, targetName: targetName || null, senderId: currentUser?.id || null })
+          }).catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    async function registerPushToken(silent = false) {
+      if (!cloudMode || !currentUser || !messaging || !fbMod || typeof Notification === 'undefined') return;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { if (!silent) showToast('لم يُمنح إذن الإشعارات'); return; }
+        const swReg = await navigator.serviceWorker.ready;
+        const token = await fbMod.msgPkg.getToken(messaging, { vapidKey: VAPID_PUBLIC_KEY, serviceWorkerRegistration: swReg });
+        if (!token) return;
+        await fbMod.fsPkg.setDoc(fbMod.fsPkg.doc(db, 'fcmTokens', currentUser.id), { uid: currentUser.id, name: currentUser.name, token, updatedAt: Date.now() }, { merge: true });
+        if (!silent) showToast('تم تفعيل الإشعارات الخلفية لهذا الجهاز');
+      } catch (err) {
+        if (!silent) showToast('تفعيل الإشعارات: ' + (err.code || err.message));
+      }
+    }
+
+    async function syncMemberCloud(user) {
+      const { doc, getDoc, setDoc } = fbMod.fsPkg;
+      const ref = doc(db, 'members', user.id);
+      const snap = await getDoc(ref);
+      const prev = snap.exists() ? snap.data() : {};
+      await setDoc(ref, { name: prev.name || user.name, status: prev.status || 'داخل البيت', photo: prev.photo || user.photo || '', updatedAt: Date.now() }, { merge: true });
+    }
+
+    function startCloudSync() {
+      stopCloudListeners(); initialNotifLoad = true;
+      const { collection, onSnapshot, query, orderBy } = fbMod.fsPkg;
+      const onErr = (name) => (err) => showToast(`خطأ ${name}: ${err.code || err.message}`);
+
+      unsubs.push(onSnapshot(collection(db, 'members'), (snap) => { state.members = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, onErr('members')));
+      unsubs.push(onSnapshot(query(collection(db, 'messages'), orderBy('createdAt', 'asc')), (snap) => { state.messages = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChat(); }, onErr('messages')));
+      unsubs.push(onSnapshot(query(collection(db, 'tasks'), orderBy('createdAt', 'desc')), (snap) => { state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTasks(); renderStats(); }, onErr('tasks')));
+      unsubs.push(onSnapshot(query(collection(db, 'groceries'), orderBy('createdAt', 'desc')), (snap) => { state.groceries = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderGrocery(); renderStats(); }, onErr('groceries')));
+      unsubs.push(onSnapshot(query(collection(db, 'tenants'), orderBy('createdAt', 'desc')), (snap) => { state.tenants = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTenants(); renderStats(); }, onErr('tenants')));
+      unsubs.push(onSnapshot(query(collection(db, 'notifications'), orderBy('createdAt', 'desc')), (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!initialNotifLoad && list.length > state.notifications.length) {
+          const newest = list[0];
+          if (!newest.targetName || newest.targetName === 'الجميع' || (currentUser && currentUser.name === newest.targetName)) showToast(newest.text);
+        }
+        initialNotifLoad = false; state.notifications = list; renderNotifications();
+      }, onErr('notifications')));
+    }
+
+    async function enterApp(user) {
+      currentUser = user;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      const pill = document.getElementById('syncPill');
+      pill.textContent = cloudMode ? 'متصل سحابياً (Firebase)' : 'وضع محلي (تجريبي)';
+      pill.classList.toggle('local', !cloudMode);
+      renderAll();
+      if (cloudMode && db && fbMod) {
+        try {
+          await syncMemberCloud(user);
+          startCloudSync();
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') registerPushToken(true);
+        } catch (err) { showToast('مزامنة العضو: ' + (err.code || err.message)); }
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        const [{ initializeApp }, authPkg, fsPkg, msgPkg] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js')
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        auth = authPkg.getAuth(app); db = fsPkg.getFirestore(app); fbMod = { authPkg, fsPkg, msgPkg }; cloudMode = true;
+        if (await msgPkg.isSupported().catch(() => false)) {
+          messaging = msgPkg.getMessaging(app);
+          msgPkg.onMessage(messaging, (payload) => {
+            const title = payload.notification?.title || 'بيتنا';
+            const body = payload.notification?.body || '';
+            if (body) showToast(`${title}: ${body}`);
+          });
+        }
+        setStatusNote('Firebase مفعّل وجاهز للمزامنة.');
+        authPkg.onAuthStateChanged(auth, (u) => {
+          if (u) enterApp({ id: u.uid, name: u.displayName || u.email?.split('@')[0] || 'فرد من الأسرة', photo: u.photoURL || '' });
+          else { stopCloudListeners(); currentUser = null; document.getElementById('appView').classList.add('hidden'); document.getElementById('authView').classList.remove('hidden'); }
+        });
+      } catch (e) { setStatusNote('تعذر الاتصال بـ Firebase: ' + (e.code || e.message || e)); }
+    }
+
+    document.getElementById('toggleAuthMode').onclick = () => {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('nameField').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('emailAuthBtn').textContent = isRegisterMode ? 'إنشاء حساب' : 'تسجيل الدخول';
+      document.getElementById('toggleAuthMode').textContent = isRegisterMode ? 'لديك حساب؟ سجّل دخول' : 'مستخدم جديد؟ أنشئ حساباً';
+    };
+    document.getElementById('demoAuthBtn').onclick = () => { cloudMode = false; const name = (document.getElementById('authName').value || 'خالد').trim(); state.members = [{ id: 'local', name, status: 'داخل البيت', photo: '' }]; enterApp({ id: 'local', name, photo: '' }); };
+    document.getElementById('emailAuthBtn').onclick = async () => {
+      if (!cloudMode || !fbMod) return showToast('انتظر اكتمال Firebase');
+      const email = document.getElementById('authEmail').value.trim(), pass = document.getElementById('authPassword').value, name = document.getElementById('authName').value.trim();
+      try {
+        const cred = isRegisterMode ? await fbMod.authPkg.createUserWithEmailAndPassword(auth, email, pass) : await fbMod.authPkg.signInWithEmailAndPassword(auth, email, pass);
+        if (isRegisterMode && name) await fbMod.authPkg.updateProfile(cred.user, { displayName: name });
+      } catch (err) { showToast('دخول البريد: ' + (err.code || err.message)); }
+    };
+    document.getElementById('googleAuthBtn').onclick = async () => {
+      if (!cloudMode || !fbMod) return showToast('انتظر اكتمال Firebase');
+      try { await fbMod.authPkg.signInWithPopup(auth, new fbMod.authPkg.GoogleAuthProvider()); }
+      catch (err) { showToast('دخول Google: ' + (err.code || err.
+lipsis"></div>
           <div id="myStatusLabel" style="font-size:12px;color:var(--muted)"></div>
         </div>
         <label class="btn btn-soft btn-sm" style="cursor:pointer">صورة<input type="file" id="photoInput" accept="image/*" class="hidden" /></label>
