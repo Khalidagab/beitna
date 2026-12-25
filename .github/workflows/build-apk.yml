@@ -21,7 +21,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 17
-        id: java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -90,21 +89,26 @@ jobs:
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
           BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
-          JAVA_HOME: ${{ steps.java.outputs.path }}
         run: |
-          mkdir -p /opt/android-sdk/cmdline-tools ~/.bubblewrap
+          set -e
+          REAL_JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$(which java)")")")
+          echo "REAL_JAVA_HOME=$REAL_JAVA_HOME"
+
+          mkdir -p /opt/android-sdk/cmdline-tools "$HOME/.bubblewrap"
           curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline.zip
           unzip -q /tmp/cmdline.zip -d /opt/android-sdk/cmdline-tools
           mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/latest
-          yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses
+
+          yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses >/dev/null
           /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-          cat << EOF > ~/.bubblewrap/config.json
+          cat << EOF > "$HOME/.bubblewrap/config.json"
           {
-            "jdkPath": "$JAVA_HOME",
+            "jdkPath": "$REAL_JAVA_HOME",
             "androidSdkPath": "/opt/android-sdk"
           }
           EOF
+          cat "$HOME/.bubblewrap/config.json"
 
           bubblewrap build --skipPwaValidation
 
