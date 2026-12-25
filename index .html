@@ -85,45 +85,23 @@
     }
   </style>
 </head>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/beitna/sw.js', { scope: '/beitna/' })
-        .then((reg) => console.log('SW registered:', reg.scope))
-        .catch((err) => console.error('SW failed:', err));
-    });
-  }
-</script>
 <body>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/beitna/sw.js', { scope: '/beitna/' })
+          .then((reg) => console.log('SW registered:', reg.scope))
+          .catch((err) => console.error('SW failed:', err));
+      });
+    }
+  </script>
+
   <section id="authView" class="auth-wrap">
     <div class="auth-card">
       <div class="brand">
         <div class="brand-badge">ب</div>
         <div>
-          <h1>بيتنا</h1>
-          <div style="font-size:12px;color:var(--muted)">تواصل الأسرة • المهام • المستأجرين</div>
-        </div>
-      </div>
-      <p class="sub">سجّل دخولك للانضمام إلى مساحة الأسرة المتزامنة.</p>
-      <div id="nameField" class="field hidden"><label>الاسم في البيت</label><input type="text" id="authName" /></div>
-      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="authEmail" /></div>
-      <div class="field"><label>كلمة المرور</label><input type="password" id="authPassword" /></div>
-      <div class="stack">
-        <button class="btn btn-primary" id="emailAuthBtn">تسجيل الدخول</button>
-        <button class="btn btn-outline" id="googleAuthBtn">الدخول عبر حساب Google</button>
-        <button class="btn btn-outline" id="demoAuthBtn">دخول تجريبي سريع (محلي فقط)</button>
-      </div>
-      <div class="auth-switch" id="toggleAuthMode">مستخدم جديد؟ أنشئ حساباً</div>
-      <div class="notice-box" id="firebaseStatusNote">جاري التحقق من اتصال Firebase...</div>
-    </div>
-  </section>
-
-  <section id="appView" class="app hidden">
-    <aside class="sidebar">
-      <div class="profile-mini">
-        <div id="myAvatarWrap"></div>
-        <div style="min-width:0;flex:1">
-          <div id="myName" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+lipsis"></div>
           <div id="myStatusLabel" style="font-size:12px;color:var(--muted)"></div>
         </div>
         <label class="btn btn-soft btn-sm" style="cursor:pointer">صورة<input type="file" id="photoInput" accept="image/*" class="hidden" /></label>
