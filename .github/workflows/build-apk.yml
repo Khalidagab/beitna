@@ -102,4 +102,16 @@ jobs:
           cat << EOF > ~/.bubblewrap/config.json
           {
             "jdkPath": "$JAVA_HOME",
-            
+            "androidSdkPath": "/opt/android-sdk"
+          }
+          EOF
+
+          bubblewrap build --skipPwaValidation
+
+      - name: Upload APK Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Beitna-APK
+          path: '**/*.apk'
+          if-no-files-found: error
