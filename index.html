@@ -82,6 +82,15 @@
     }
   </style>
 </head>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/beitna/sw.js', { scope: '/beitna/' })
+        .then((reg) => console.log('SW registered:', reg.scope))
+        .catch((err) => console.error('SW failed:', err));
+    });
+  }
+</script>
 <body>
   <section id="authView" class="auth-wrap">
     <div class="auth-card">
