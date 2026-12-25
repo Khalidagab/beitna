@@ -86,7 +86,7 @@ jobs:
           }
           EOF
 
-            - name: Configure Bubblewrap & Build APK
+      - name: Configure Bubblewrap & Build APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
           BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
