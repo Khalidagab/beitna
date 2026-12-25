@@ -85,7 +85,7 @@ jobs:
           }
           EOF
 
-      -       - name: Build TWA APK
+      - name: Build TWA APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
           BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
