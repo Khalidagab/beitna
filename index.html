@@ -459,242 +459,6 @@
     document.getElementById('googleAuthBtn').onclick = async () => {
       if (!cloudMode || !fbMod) return showToast('انتظر اكتمال Firebase');
       try { await fbMod.authPkg.signInWithPopup(auth, new fbMod.authPkg.GoogleAuthProvider()); }
-      catch (err) { showToast('دخول Google: ' + (err.code || err.
-lipsis"></div>
-          <div id="myStatusLabel" style="font-size:12px;color:var(--muted)"></div>
-        </div>
-        <label class="btn btn-soft btn-sm" style="cursor:pointer">صورة<input type="file" id="photoInput" accept="image/*" class="hidden" /></label>
-      </div>
-      <div id="syncPill" class="sync-pill local">وضع محلي (تجريبي)</div>
-      <nav class="nav" id="navMenu">
-        <button class="active" data-tab="home"><span>الرئيسية</span></button>
-        <button data-tab="chat"><span>الشات العائلي</span></button>
-        <button data-tab="tasks"><span>الصيانة والمهام</span><span class="badge" id="tasksBadge">0</span></button>
-        <button data-tab="grocery"><span>البقالة</span><span class="badge" id="groceryBadge">0</span></button>
-        <button data-tab="tenants"><span>المستأجرين</span></button>
-      </nav>
-      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
-        <button class="btn btn-outline btn-sm" style="width:100%" id="enableBrowserNotifBtn">تفعيل إشعارات المتصفح</button>
-        <button class="btn btn-outline btn-sm" style="width:100%" id="logoutBtn">تسجيل خروج</button>
-      </div>
-    </aside>
-
-    <main class="main">
-      <div class="topbar">
-        <div><h2 id="pageTitle" style="font-size:22px;color:var(--primary)">الرئيسية</h2><div style="font-size:13px;color:var(--muted)">إدارة عملية وهادئة لشؤون البيت</div></div>
-        <button class="btn btn-soft" id="openNotifDrawerBtn">الإشعارات <span class="badge" id="notifCount">0</span></button>
-      </div>
-
-      <div id="tab-home" class="tab-panel">
-        <div class="grid-4">
-          <div class="card"><div class="stat-num" id="statMembers">0</div><div class="stat-lbl">أفراد الأسرة</div></div>
-          <div class="card"><div class="stat-num" id="statOpenTasks">0</div><div class="stat-lbl">مهام قيد التنفيذ</div></div>
-          <div class="card"><div class="stat-num" id="statMissingGrocery">0</div><div class="stat-lbl">نواقص البقالة</div></div>
-          <div class="card"><div class="stat-num" id="statLateTenants">0</div><div class="stat-lbl">إيجارات متأخرة</div></div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3>حالتي الآن</h3>
-            <div class="chips" id="statusChips"></div>
-            <h3 style="margin-top:18px">بث إشعار عام للجميع</h3>
-            <div class="chips" style="margin-bottom:10px">
-              <button class="chip" data-broadcast="الغداء جاهز">الغداء جاهز</button>
-              <button class="chip" data-broadcast="الماء مقطوع">الماء مقطوع</button>
-              <button class="chip" data-broadcast="اجتماع عائلي سريع">اجتماع عائلي</button>
-            </div>
-            <div style="display:flex;gap:8px">
-              <input type="text" id="broadcastInput" placeholder="اكتب رسالة عامة لكل البيت..." style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);font-family:inherit" />
-              <button class="btn btn-primary btn-sm" id="sendBroadcastBtn">إرسال</button>
-            </div>
-          </div>
-          <div class="card"><h3>حالة أفراد الأسرة</h3><div id="membersList"></div></div>
-        </div>
-      </div>
-
-      <div id="tab-chat" class="tab-panel hidden">
-        <div class="card">
-          <h3>الشات العائلي</h3>
-          <div class="chat-box" id="chatBox"></div>
-          <form id="chatForm" style="display:flex;gap:8px">
-            <input type="text" id="chatInput" placeholder="اكتب رسالة لأفراد الأسرة..." required style="flex:1;padding:11px 13px;border-radius:12px;border:1px solid var(--border);font-family:inherit" />
-            <button class="btn btn-primary btn-sm" type="submit">إرسال</button>
-          </form>
-        </div>
-      </div>
-
-      <div id="tab-tasks" class="tab-panel hidden">
-        <div class="card" style="margin-bottom:16px">
-          <h3>إضافة طلب صيانة أو مهمة</h3>
-          <form id="taskForm" class="form-inline">
-            <input type="text" id="taskTitle" placeholder="مثال: إصلاح حنفية المطبخ" required />
-            <select id="taskAssignee"></select>
-            <select id="taskPriority"><option value="عادي">عادي</option><option value="عاجل">عاجل</option></select>
-            <button class="btn btn-primary" type="submit">إسناد المهمة</button>
-          </form>
-        </div>
-        <div class="card"><h3>قائمة المهام والصيانة</h3><div id="tasksList"></div></div>
-      </div>
-
-      <div id="tab-grocery" class="tab-panel hidden">
-        <div class="card" style="margin-bottom:16px">
-          <h3>إضافة غرض للبقالة</h3>
-          <form id="groceryForm" class="form-inline">
-            <input type="text" id="groceryName" placeholder="مثال: حليب، خبز، سكر" required />
-            <select id="groceryAssignee"><option value="">أي شخص خارج البيت</option></select>
-            <select id="groceryState"><option value="ناقص">ناقص</option><option value="موجود">موجود</option></select>
-            <button class="btn btn-primary" type="submit">إضافة</button>
-          </form>
-        </div>
-        <div class="card"><h3>النواقص والموجود</h3><div id="groceryList"></div></div>
-      </div>
-
-      <div id="tab-tenants" class="tab-panel hidden">
-        <div class="card" style="margin-bottom:16px">
-          <h3>إضافة مستأجر / وحدة</h3>
-          <form id="tenantForm" class="form-inline">
-            <input type="text" id="tenantUnit" placeholder="رقم الشقة / الدور" required />
-            <input type="text" id="tenantName" placeholder="اسم المستأجر" required />
-            <input type="text" id="tenantRent" placeholder="مبلغ الإيجار" required />
-            <select id="tenantStatus"><option value="مدفوع">مدفوع</option><option value="مستحق">مستحق</option><option value="متأخر">متأخر</option></select>
-            <button class="btn btn-primary" type="submit">حفظ</button>
-          </form>
-        </div>
-        <div class="card"><h3>سجل المستأجرين</h3><div id="tenantsList"></div></div>
-      </div>
-    </main>
-  </section>
-
-  <div id="notifDrawer" class="drawer-backdrop hidden">
-    <div class="drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3 style="color:var(--primary)">مركز الإشعارات</h3>
-        <button class="btn btn-soft btn-sm" id="closeNotifDrawerBtn">إغلاق</button>
-      </div>
-      <div id="notifList"></div>
-    </div>
-  </div>
-  <div class="toast-wrap" id="toastWrap"></div>
-
-  <script type="module">
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCeyRB3LD-JAXnaMfm-Ic1ThV4-lFkdZHE",
-      authDomain: "our-home-a4db2.firebaseapp.com",
-      projectId: "our-home-a4db2",
-      storageBucket: "our-home-a4db2.firebasestorage.app",
-      messagingSenderId: "506095487649",
-      appId: "1:506095487649:web:39dcf398033e9c54023ee0",
-      measurementId: "G-71HBGKDES6"
-    };
-    const STATUSES = ['متاح', 'مشغول', 'داخل البيت', 'خارج البيت'];
-    let cloudMode = false, db = null, auth = null, fbMod = null, currentUser = null, isRegisterMode = false, unsubs = [], initialNotifLoad = true;
-    let state = { members: [], messages: [], tasks: [], groceries: [], tenants: [], notifications: [] };
-
-    const nowTime = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    const showToast = (text) => {
-      const el = document.createElement('div'); el.className = 'toast'; el.textContent = text;
-      document.getElementById('toastWrap').appendChild(el); setTimeout(() => el.remove(), 4000);
-    };
-    const setStatusNote = (msg) => { const el = document.getElementById('firebaseStatusNote'); if (el) el.textContent = msg; };
-
-    window.addEventListener('error', (e) => setStatusNote('خطأ في الصفحة: ' + (e.message || 'غير معروف')));
-    window.addEventListener('unhandledrejection', (e) => {
-      const msg = e.reason?.code || e.reason?.message || String(e.reason);
-      setStatusNote('خطأ غير متوقع: ' + msg);
-      showToast('خطأ: ' + msg);
-    });
-
-    function stopCloudListeners() { unsubs.forEach(fn => { try { fn(); } catch (_) {} }); unsubs = []; }
-    function renderAvatar(name, photo, size = 46) {
-      if (photo) return `<img src="${photo}" alt="${name}" class="avatar" style="width:${size}px;height:${size}px" />`;
-      return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.4)}px">${(name || 'ب').trim().charAt(0)}</div>`;
-    }
-
-    async function pushNotification(text, targetName = null) {
-      if (!cloudMode || !db || !fbMod) return showToast(text);
-      const { addDoc, collection } = fbMod.fsPkg;
-      await addDoc(collection(db, 'notifications'), { text, targetName: targetName || null, time: nowTime(), createdAt: Date.now() });
-    }
-
-    async function syncMemberCloud(user) {
-      const { doc, getDoc, setDoc } = fbMod.fsPkg;
-      const ref = doc(db, 'members', user.id);
-      const snap = await getDoc(ref);
-      const prev = snap.exists() ? snap.data() : {};
-      await setDoc(ref, { name: prev.name || user.name, status: prev.status || 'داخل البيت', photo: prev.photo || user.photo || '', updatedAt: Date.now() }, { merge: true });
-    }
-
-    function startCloudSync() {
-      stopCloudListeners(); initialNotifLoad = true;
-      const { collection, onSnapshot, query, orderBy } = fbMod.fsPkg;
-      const onErr = (name) => (err) => showToast(`خطأ ${name}: ${err.code || err.message}`);
-
-      unsubs.push(onSnapshot(collection(db, 'members'), (snap) => { state.members = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, onErr('members')));
-      unsubs.push(onSnapshot(query(collection(db, 'messages'), orderBy('createdAt', 'asc')), (snap) => { state.messages = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChat(); }, onErr('messages')));
-      unsubs.push(onSnapshot(query(collection(db, 'tasks'), orderBy('createdAt', 'desc')), (snap) => { state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTasks(); renderStats(); }, onErr('tasks')));
-      unsubs.push(onSnapshot(query(collection(db, 'groceries'), orderBy('createdAt', 'desc')), (snap) => { state.groceries = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderGrocery(); renderStats(); }, onErr('groceries')));
-      unsubs.push(onSnapshot(query(collection(db, 'tenants'), orderBy('createdAt', 'desc')), (snap) => { state.tenants = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTenants(); renderStats(); }, onErr('tenants')));
-      unsubs.push(onSnapshot(query(collection(db, 'notifications'), orderBy('createdAt', 'desc')), (snap) => {
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (!initialNotifLoad && list.length > state.notifications.length) {
-          const newest = list[0];
-          if (!newest.targetName || (currentUser && currentUser.name === newest.targetName)) {
-            showToast(newest.text);
-            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification('بيتنا', { body: newest.text });
-          }
-        }
-        initialNotifLoad = false; state.notifications = list; renderNotifications();
-      }, onErr('notifications')));
-    }
-
-    async function enterApp(user) {
-      currentUser = user;
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      const pill = document.getElementById('syncPill');
-      pill.textContent = cloudMode ? 'متصل سحابياً (Firebase)' : 'وضع محلي (تجريبي)';
-      pill.classList.toggle('local', !cloudMode);
-      renderAll();
-      if (cloudMode && db && fbMod) {
-        try { await syncMemberCloud(user); startCloudSync(); }
-        catch (err) { showToast('مزامنة العضو: ' + (err.code || err.message)); }
-      }
-    }
-
-    async function initFirebase() {
-      try {
-        const [{ initializeApp }, authPkg, fsPkg] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
-        ]);
-        const app = initializeApp(FIREBASE_CONFIG);
-        auth = authPkg.getAuth(app); db = fsPkg.getFirestore(app); fbMod = { authPkg, fsPkg }; cloudMode = true;
-        setStatusNote('Firebase مفعّل وجاهز للمزامنة.');
-        authPkg.onAuthStateChanged(auth, (u) => {
-          if (u) enterApp({ id: u.uid, name: u.displayName || u.email?.split('@')[0] || 'فرد من الأسرة', photo: u.photoURL || '' });
-          else { stopCloudListeners(); currentUser = null; document.getElementById('appView').classList.add('hidden'); document.getElementById('authView').classList.remove('hidden'); }
-        });
-      } catch (e) { setStatusNote('تعذر الاتصال بـ Firebase: ' + (e.code || e.message || e)); }
-    }
-
-    document.getElementById('toggleAuthMode').onclick = () => {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById('nameField').classList.toggle('hidden', !isRegisterMode);
-      document.getElementById('emailAuthBtn').textContent = isRegisterMode ? 'إنشاء حساب' : 'تسجيل الدخول';
-      document.getElementById('toggleAuthMode').textContent = isRegisterMode ? 'لديك حساب؟ سجّل دخول' : 'مستخدم جديد؟ أنشئ حساباً';
-    };
-    document.getElementById('demoAuthBtn').onclick = () => { cloudMode = false; const name = (document.getElementById('authName').value || 'خالد').trim(); state.members = [{ id: 'local', name, status: 'داخل البيت', photo: '' }]; enterApp({ id: 'local', name, photo: '' }); };
-    document.getElementById('emailAuthBtn').onclick = async () => {
-      if (!cloudMode || !fbMod) return showToast('انتظر اكتمال Firebase');
-      const email = document.getElementById('authEmail').value.trim(), pass = document.getElementById('authPassword').value, name = document.getElementById('authName').value.trim();
-      try {
-        const cred = isRegisterMode ? await fbMod.authPkg.createUserWithEmailAndPassword(auth, email, pass) : await fbMod.authPkg.signInWithEmailAndPassword(auth, email, pass);
-        if (isRegisterMode && name) await fbMod.authPkg.updateProfile(cred.user, { displayName: name });
-      } catch (err) { showToast('دخول البريد: ' + (err.code || err.message)); }
-    };
-    document.getElementById('googleAuthBtn').onclick = async () => {
-      if (!cloudMode || !fbMod) return showToast('انتظر اكتمال Firebase');
-      try { await fbMod.authPkg.signInWithPopup(auth, new fbMod.authPkg.GoogleAuthProvider()); }
       catch (err) { showToast('دخول Google: ' + (err.code || err.message)); }
     };
     document.getElementById('logoutBtn').onclick = async () => { stopCloudListeners(); if (cloudMode && auth && fbMod) await fbMod.authPkg.signOut(auth); };
@@ -707,8 +471,7 @@ lipsis"></div>
         img.onload = async () => {
           const c = document.createElement('canvas'); const s = Math.min(220 / img.width, 220 / img.height, 1);
           c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          const { doc, setDoc } = fbMod.fsPkg;
-          await setDoc(doc(db, 'members', currentUser.id), { photo: c.toDataURL('image/jpeg', 0.8), updatedAt: Date.now() }, { merge: true });
+          await fbMod.fsPkg.setDoc(fbMod.fsPkg.doc(db, 'members', currentUser.id), { photo: c.toDataURL('image/jpeg', 0.8), updatedAt: Date.now() }, { merge: true });
           showToast('تم تحديث الصورة');
         };
         img.src = reader.result;
@@ -720,16 +483,26 @@ lipsis"></div>
       document.querySelectorAll('#navMenu button').forEach(b => b.classList.remove('active')); btn.classList.add('active');
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
-      document.getElementById('pageTitle').textContent = btn.textContent.trim().split('\n')[0];
+      const labelEl = btn.querySelector('span');
+      document.getElementById('pageTitle').textContent = (labelEl ? labelEl.textContent : btn.textContent).trim();
     });
     document.getElementById('openNotifDrawerBtn').onclick = () => document.getElementById('notifDrawer').classList.remove('hidden');
     document.getElementById('closeNotifDrawerBtn').onclick = () => document.getElementById('notifDrawer').classList.add('hidden');
-    document.getElementById('enableBrowserNotifBtn').onclick = async () => {
-      if (typeof Notification === 'undefined') return showToast('غير مدعوم');
-      showToast((await Notification.requestPermission()) === 'granted' ? 'تم التفعيل' : 'لم يُمنح الإذن');
-    };
+    document.getElementById('enableBrowserNotifBtn').onclick = () => registerPushToken(false);
 
-    const sendBroadcast = async (text) => { const clean = (text || '').trim(); if (!clean || !currentUser) return; await pushNotification(`إشعار عام من ${currentUser.name}: ${clean}`); document.getElementById('broadcastInput').value = ''; };
+    document.querySelectorAll('#taskFilterChips button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#taskFilterChips button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); taskFilter = b.dataset.tfilter; renderTasks();
+    });
+    document.getElementById('taskSortSelect').onchange = (e) => { taskSort = e.target.value; renderTasks(); };
+
+    document.querySelectorAll('#groceryFilterChips button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#groceryFilterChips button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); groceryFilter = b.dataset.gfilter; renderGrocery();
+    });
+    document.getElementById('grocerySortSelect').onchange = (e) => { grocerySort = e.target.value; renderGrocery(); };
+
+    const sendBroadcast = async (text) => { const clean = (text || '').trim(); if (!clean || !currentUser) return; await pushNotification(`إشعار عام من ${currentUser.name}: ${clean}`, 'الجميع'); document.getElementById('broadcastInput').value = ''; };
     document.getElementById('sendBroadcastBtn').onclick = () => sendBroadcast(document.getElementById('broadcastInput').value);
     document.querySelectorAll('[data-broadcast]').forEach(b => b.onclick = () => sendBroadcast(b.dataset.broadcast));
 
@@ -740,13 +513,26 @@ lipsis"></div>
     };
     document.getElementById('taskForm').onsubmit = async (e) => {
       e.preventDefault(); const title = document.getElementById('taskTitle').value.trim(), assignee = document.getElementById('taskAssignee').value || 'الجميع', priority = document.getElementById('taskPriority').value;
-      try { await fbMod.fsPkg.addDoc(fbMod.fsPkg.collection(db, 'tasks'), { title, assignee, priority, done: false, createdAt: Date.now() }); e.target.reset(); await pushNotification(`مهمة جديدة لـ ${assignee}: ${title}`, assignee); }
-      catch (err) { showToast('مهمة: ' + (err.code || err.message)); }
+      try {
+        await fbMod.fsPkg.addDoc(fbMod.fsPkg.collection(db, 'tasks'), {
+          title, assignee, priority, done: false,
+          requestedById: currentUser.id, requestedByName: currentUser.name, requestedAtText: nowDateTime(),
+          completedByName: '', completedAt: null, completedAtText: '', createdAt: Date.now()
+        });
+        e.target.reset(); await pushNotification(`مهمة جديدة من ${currentUser.name} لـ ${assignee}: ${title}`, assignee);
+      } catch (err) { showToast('مهمة: ' + (err.code || err.message)); }
     };
     document.getElementById('groceryForm').onsubmit = async (e) => {
       e.preventDefault(); const name = document.getElementById('groceryName').value.trim(), assignee = document.getElementById('groceryAssignee').value, gState = document.getElementById('groceryState').value;
-      try { await fbMod.fsPkg.addDoc(fbMod.fsPkg.collection(db, 'groceries'), { name, assignee, state: gState, createdAt: Date.now() }); e.target.reset(); if (gState === 'ناقص' && assignee) await pushNotification(`طلب من ${assignee} في البقالة: ${name}`, assignee); }
-      catch (err) { showToast('بقالة: ' + (err.code || err.message)); }
+      try {
+        await fbMod.fsPkg.addDoc(fbMod.fsPkg.collection(db, 'groceries'), {
+          name, assignee, state: gState, archived: false,
+          requestedById: currentUser.id, requestedByName: currentUser.name, requestedAtText: nowDateTime(),
+          completedByName: '', completedAt: null, completedAtText: '', createdAt: Date.now()
+        });
+        e.target.reset();
+        if (gState === 'ناقص') await pushNotification(`طلب من ${currentUser.name} في البقالة: ${name}`, assignee || 'الجميع');
+      } catch (err) { showToast('بقالة: ' + (err.code || err.message)); }
     };
     document.getElementById('tenantForm').onsubmit = async (e) => {
       e.preventDefault();
@@ -754,9 +540,42 @@ lipsis"></div>
       catch (err) { showToast('مستأجر: ' + (err.code || err.message)); }
     };
 
-    window.toggleTask = async (id, done) => { if (cloudMode) await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'tasks', id), { done: !done }); };
-    window.toggleGrocery = async (id, st) => { if (cloudMode) await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'groceries', id), { state: st === 'ناقص' ? 'موجود' : 'ناقص' }); };
-    window.cycleTenantStatus = async (id, st) => { if (!cloudMode) return; const o = ['مدفوع', 'مستحق', 'متأخر']; await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'tenants', id), { status: o[(o.indexOf(st) + 1) % 3] }); };
+    window.toggleTask = async (id, done) => {
+      if (!cloudMode || !currentUser) return;
+      const nextDone = !done, now = Date.now();
+      await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'tasks', id), {
+        done: nextDone,
+        completedByName: nextDone ? currentUser.name : '',
+        completedAt: nextDone ? now : null,
+        completedAtText: nextDone ? nowDateTime() : ''
+      });
+    };
+    window.toggleGrocery = async (id, st) => {
+      if (!cloudMode) return;
+      await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'groceries', id), { state: st === 'ناقص' ? 'موجود' : 'ناقص' });
+    };
+    window.completeGrocery = async (id) => {
+      if (!cloudMode || !currentUser) return;
+      const now = Date.now();
+      await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'groceries', id), {
+        state: 'موجود', archived: true,
+        completedByName: currentUser.name, completedAt: now, completedAtText: nowDateTime()
+      });
+      showToast('تم ترحيل الغرض إلى سجل المشتريات');
+    };
+    window.cycleTenantStatus = async (id, st) => {
+      if (!cloudMode) return;
+      const o = ['مدفوع', 'مستحق', 'متأخر'];
+      await fbMod.fsPkg.updateDoc(fbMod.fsPkg.doc(db, 'tenants', id), { status: o[(o.indexOf(st) + 1) % 3] });
+    };
+
+    function sortItems(list, sortMode) {
+      const copy = [...list];
+      if (sortMode === 'oldest') return copy.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (sortMode === 'completed') return copy.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+      if (sortMode === 'requester') return copy.sort((a, b) => (a.requestedByName || '').localeCompare(b.requestedByName || '', 'ar'));
+      return copy.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
 
     function renderStatusChips() {
       const me = state.members.find(m => m.id === currentUser?.id);
@@ -784,12 +603,24 @@ lipsis"></div>
       box.innerHTML = state.messages.map(m => { const mem = state.members.find(x => x.id === m.senderId); const mine = m.senderId === currentUser?.id; return `<div class="msg ${mine ? 'mine' : ''}">${renderAvatar(m.senderName, mem?.photo || '', 32)}<div class="msg-bubble"><div class="msg-meta">${m.senderName} • ${m.time}</div><div>${m.text}</div></div></div>`; }).join('') || '<div style="color:var(--muted);text-align:center;margin-top:40px">ابدأ المحادثة العائلية الآن</div>';
       box.scrollTop = box.scrollHeight;
     }
-    function renderTasks() { document.getElementById('tasksList').innerHTML = state.tasks.map(t => `<div class="item-row"><div><div style="font-weight:700;${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${t.title}</div><div style="font-size:12px;color:var(--muted)">المسؤول: ${t.assignee} • الأولوية: ${t.priority}</div></div><button class="btn btn-soft btn-sm" onclick="toggleTask('${t.id}', ${!!t.done})">${t.done ? 'إعادة فتح' : 'إنجاز'}</button></div>`).join('') || '<div style="color:var(--muted)">لا توجد مهام حالياً.</div>'; }
-    function renderGrocery() { document.getElementById('groceryList').innerHTML = state.groceries.map(g => `<div class="item-row"><div><div style="font-weight:700">${g.name}</div><div style="font-size:12px;color:var(--muted)">${g.assignee ? 'مطلوب من: ' + g.assignee : 'عام'}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="badge ${g.state === 'ناقص' ? 'warn' : 'ok'}">${g.state}</span><button class="btn btn-soft btn-sm" onclick="toggleGrocery('${g.id}', '${g.state}')">تبديل</button></div></div>`).join('') || '<div style="color:var(--muted)">القائمة فارغة.</div>'; }
+    function renderTasks() {
+      const filtered = sortItems(state.tasks.filter(t => taskFilter === 'active' ? !t.done : taskFilter === 'done' ? !!t.done : true), taskSort);
+      document.getElementById('tasksList').innerHTML = filtered.map(t => {
+        const meta = `طلبها: ${t.requestedByName || 'غير محدد'}${t.requestedAtText ? ` (${t.requestedAtText})` : ''} • المسؤول: ${t.assignee} • الأولوية: ${t.priority}${t.completedAtText ? ` • أُنجزت بواسطة ${t.completedByName || ''} في ${t.completedAtText}` : ''}`;
+        return `<div class="item-row"><div><div style="font-weight:700;${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${t.title}</div><div style="font-size:12px;color:var(--muted)">${meta}</div></div><button class="btn btn-soft btn-sm" onclick="toggleTask('${t.id}', ${!!t.done})">${t.done ? 'إعادة فتح' : 'إنجاز'}</button></div>`;
+      }).join('') || '<div style="color:var(--muted)">لا توجد مهام مطابقة.</div>';
+    }
+    function renderGrocery() {
+      const filtered = sortItems(state.groceries.filter(g => groceryFilter === 'active' ? !g.archived : groceryFilter === 'missing' ? (!g.archived && g.state === 'ناقص') : groceryFilter === 'archived' ? !!g.archived : true), grocerySort);
+      document.getElementById('groceryList').innerHTML = filtered.map(g => {
+        const meta = `طلبها: ${g.requestedByName || 'غير محدد'}${g.requestedAtText ? ` (${g.requestedAtText})` : ''} • ${g.assignee ? 'المسؤول: ' + g.assignee : 'عام'}${g.completedAtText ? ` • تم الشراء بواسطة ${g.completedByName || ''} في ${g.completedAtText}` : ''}`;
+        return `<div class="item-row"><div><div style="font-weight:700">${g.name}</div><div style="font-size:12px;color:var(--muted)">${meta}</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="badge ${g.state === 'ناقص' ? 'warn' : 'ok'}">${g.state}</span><button class="btn btn-soft btn-sm" onclick="toggleGrocery('${g.id}', '${g.state}')">تبديل</button>${!g.archived ? `<button class="btn btn-primary btn-sm" style="width:auto" onclick="completeGrocery('${g.id}')">تم الشراء</button>` : ''}</div></div>`;
+      }).join('') || '<div style="color:var(--muted)">لا توجد عناصر مطابقة.</div>';
+    }
     function renderTenants() { document.getElementById('tenantsList').innerHTML = state.tenants.map(tn => { const cls = tn.status === 'مدفوع' ? 'ok' : tn.status === 'متأخر' ? 'danger' : 'warn'; return `<div class="item-row"><div><div style="font-weight:700">${tn.name} <span class="badge">${tn.unit}</span></div><div style="font-size:12px;color:var(--muted)">الإيجار: ${tn.rent}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="badge ${cls}">${tn.status}</span><button class="btn btn-soft btn-sm" onclick="cycleTenantStatus('${tn.id}', '${tn.status}')">تغيير الحالة</button></div></div>`; }).join('') || '<div style="color:var(--muted)">لا يوجد مستأجرون مسجلون.</div>'; }
     function renderNotifications() { document.getElementById('notifCount').textContent = state.notifications.length; document.getElementById('notifList').innerHTML = state.notifications.map(n => `<div class="item-row"><div><div style="font-size:13px;font-weight:700">${n.text}</div><div style="font-size:11px;color:var(--muted)">${n.time}</div></div></div>`).join('') || '<div style="color:var(--muted)">لا توجد إشعارات.</div>'; }
     function renderStats() {
-      const openTasks = state.tasks.filter(t => !t.done).length, missingGrocery = state.groceries.filter(g => g.state === 'ناقص').length, lateTenants = state.tenants.filter(t => t.status === 'متأخر').length;
+      const openTasks = state.tasks.filter(t => !t.done).length, missingGrocery = state.groceries.filter(g => !g.archived && g.state === 'ناقص').length, lateTenants = state.tenants.filter(t => t.status === 'متأخر').length;
       document.getElementById('statMembers').textContent = state.members.length; document.getElementById('statOpenTasks').textContent = openTasks;
       document.getElementById('statMissingGrocery').textContent = missingGrocery; document.getElementById('statLateTenants').textContent = lateTenants;
       document.getElementById('tasksBadge').textContent = openTasks; document.getElementById('groceryBadge').textContent = missingGrocery;
@@ -798,4 +629,4 @@ lipsis"></div>
     initFirebase();
   </script>
 </body>
-</html>  
+</html>
