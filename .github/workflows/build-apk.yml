@@ -85,14 +85,14 @@ jobs:
           }
           EOF
 
-      - name: Build TWA APK
+      -       - name: Build TWA APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: "beitna123456"
           BUBBLEWRAP_KEY_PASSWORD: "beitna123456"
         run: |
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          yes n | bubblewrap update --skipPwaValidation || true
-          yes n | bubblewrap build --skipPwaValidation
+          printf "n\n" | bubblewrap update --skipPwaValidation || true
+          bubblewrap build --skipPwaValidation
 
       - name: Upload APK Artifact
         if: success()
