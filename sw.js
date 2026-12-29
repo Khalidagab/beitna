@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beitna-v2';
+const CACHE_NAME = 'beitna-v3';
 const URLS_TO_CACHE = [
   '/beitna/',
   '/beitna/index.html',
