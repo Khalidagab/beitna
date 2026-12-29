@@ -70,7 +70,12 @@ jobs:
             },
             "appVersionName": "1.0.0",
             "appVersionCode": 1,
-            "shortcuts": [],
+            "shortcuts": [
+  {"name":"إضافة مصروف","shortName":"إضافة مصروف","url":"https://khalidagab.github.io/beitna/?tab=expenses","chosenIconUrl":"https://khalidagab.github.io/beitna/icon-192.png"},
+  {"name":"البقالة","shortName":"البقالة","url":"https://khalidagab.github.io/beitna/?tab=grocery","chosenIconUrl":"https://khalidagab.github.io/beitna/icon-192.png"},
+  {"name":"التقويم","shortName":"التقويم","url":"https://khalidagab.github.io/beitna/?tab=calendar","chosenIconUrl":"https://khalidagab.github.io/beitna/icon-192.png"},
+  {"name":"الشات","shortName":"الشات","url":"https://khalidagab.github.io/beitna/?tab=chat","chosenIconUrl":"https://khalidagab.github.io/beitna/icon-192.png"}
+], 
             "generatorApp": "bubblewrap-cli",
             "webManifestUrl": "https://khalidagab.github.io/beitna/manifest.json",
             "fallbackType": "customtabs",
